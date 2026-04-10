@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1D9E75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HVAC DPC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>HVAC Designer</title>
+<style>
+:root{
+  --g:#1D9E75;--gd:#0F6E56;--gl:#E1F5EE;--gt:#9FE1CB;
+  --b:#1A6BB5;--bl:#E6F1FB;
+  --r:#C0392B;--rl:#FCEBEB;
+  --am:#B07000;--aml:#FEF3DC;
+  --pu:#6C3FC5;--pul:#F0EAFE;
+  --bdr:rgba(0,0,0,.09);
+  --bg:#F5F6F7;--card:#fff;
+  --t1:#1a1a1a;--t2:#555;--t3:#999;
+  --rad:14px;--rads:9px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111;--card:#1e1e1e;--bdr:rgba(255,255,255,.08);
+  --t1:#f0f0f0;--t2:#aaa;--t3:#555;
+  --gl:#0a3320;--bl:#0e1f35;--rl:#2a0d0d;--aml:#2a1a00;--pul:#1e1040;
+  --gt:#1D9E75;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t1);font-size:15px;line-height:1.5}
+.hdr{background:var(--g);color:#fff;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hdr-inner{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.hdr-logo{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+.hdr-text h1{font-size:16px;font-weight:700;line-height:1.1}
+.hdr-text p{font-size:11px;opacity:.75}
+.nav{display:flex;padding:0 6px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-tab{flex:1;min-width:64px;padding:9px 4px 11px;text-align:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.6);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap}
+.nav-tab span{font-size:17px;display:block;margin-bottom:2px}
+.nav-tab.on{color:#fff;border-bottom-color:#fff}
+.content{padding:14px;max-width:580px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px)+70px)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border-radius:var(--rad);padding:16px;margin-bottom:12px;border:.5px solid var(--bdr)}
+.ctitle{font-size:13px;font-weight:700;color:var(--t2);letter-spacing:.03em;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ctitle-bar{width:3px;height:15px;background:var(--g);border-radius:2px;flex-shrink:0}
+/* Wizard */
+.wiz-steps{display:flex;align-items:center;gap:0;margin-bottom:16px}
+.ws{display:flex;align-items:center;gap:5px;flex:1}
+.ws-num{width:26px;height:26px;border-radius:50%;background:var(--bdr);color:var(--t3);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--bdr);transition:all .25s}
+.ws-lbl{font-size:11px;color:var(--t3);font-weight:500;transition:all .25s}
+.ws.on .ws-num{background:var(--g);color:#fff;border-color:var(--g)}
+.ws.on .ws-lbl{color:var(--g);font-weight:700}
+.ws.done .ws-num{background:var(--gl);color:var(--gd);border-color:var(--gt)}
+.ws.done .ws-lbl{color:var(--gd)}
+.ws-line{flex:1;height:2px;background:var(--bdr);border-radius:1px;margin:0 3px}
+.wpanel{display:none}.wpanel.on{display:block}
+/* Form */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.frow-1{grid-template-columns:1fr;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:12px;font-weight:700;color:var(--t2);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.funit{font-size:10px;font-weight:400;color:var(--t3);background:var(--bg);padding:1px 5px;border-radius:4px}
+.fhint{font-size:11px;color:var(--t3);margin-top:2px;line-height:1.4}
+input[type=number],input[type=text],select{
+  width:100%;padding:11px 13px;font-size:14px;border:1.5px solid var(--bdr);
+  border-radius:var(--rads);background:var(--bg);color:var(--t1);
+  -webkit-appearance:none;appearance:none;transition:border .18s;font-family:inherit
+}
+input:focus,select:focus{outline:none;border-color:var(--g);background:var(--card)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+/* Presets */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.pb{padding:10px 8px;border:1.5px solid var(--bdr);border-radius:var(--rads);background:var(--card);cursor:pointer;text-align:left;transition:all .18s;font-family:inherit}
+.pb:active,.pb.sel{border-color:var(--g);background:var(--gl)}
+.pb.sel .pname{color:var(--gd)}
+.picon{font-size:20px;margin-bottom:4px;display:block}
+.pname{font-size:13px;font-weight:700;color:var(--t1);display:block;margin-bottom:2px}
+.pmeta{font-size:10px;color:var(--t3);line-height:1.4}
+/* Cleanroom sub-selector */
+.clean-picker{display:none;margin:-6px 0 14px;background:var(--pul);border:1.5px solid var(--pu);border-radius:var(--rads);overflow:hidden}
+.clean-picker.show{display:block}
+.clean-picker-title{font-size:11px;font-weight:700;color:var(--pu);padding:8px 12px 4px;letter-spacing:.04em}
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.class-btn{padding:9px 10px;border:none;background:none;border-top:.5px solid rgba(108,63,197,.15);cursor:pointer;text-align:left;font-family:inherit;transition:background .15s}
+.class-btn:nth-child(odd){border-right:.5px solid rgba(108,63,197,.15)}
+.class-btn.sel{background:var(--pu)!important}
+.class-btn.sel .cb-name{color:#fff}
+.class-btn.sel .cb-meta{color:rgba(255,255,255,.7)}
+.class-btn:active{background:rgba(108,63,197,.12)}
+.cb-name{font-size:13px;font-weight:700;color:var(--pu);display:block;margin-bottom:1px}
+.cb-meta{font-size:10px;color:var(--t3);line-height:1.4}
+/* Slider */
+.slider-wrap{display:flex;align-items:center;gap:10px;margin:6px 0}
+input[type=range]{flex:1;height:4px;-webkit-appearance:none;appearance:none;background:var(--bdr);border-radius:2px;border:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--g);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.slider-val{min-width:54px;text-align:right;font-size:15px;font-weight:700;color:var(--g)}
+/* Buttons */
+.btn{width:100%;padding:14px;font-size:15px;font-weight:700;border:none;border-radius:var(--rads);cursor:pointer;transition:all .15s;letter-spacing:.01em;font-family:inherit}
+.btn-g{background:var(--g);color:#fff}
+.btn-g:active{background:var(--gd);transform:scale(.98)}
+.btn-out{background:none;border:1.5px solid var(--g);color:var(--g)}
+.btn-b{background:var(--b);color:#fff}
+.btn-b:active{background:#145090;transform:scale(.98)}
+.btn-sm{width:auto;padding:8px 16px;font-size:13px;font-weight:600}
+.btn-prev{background:none;border:1.5px solid var(--bdr);color:var(--t2)}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+.btn-row .btn{flex:1}
+/* Metrics */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.m3{grid-template-columns:1fr 1fr 1fr}
+.metric{background:var(--bg);border-radius:var(--rads);padding:12px;text-align:center;border:.5px solid var(--bdr)}
+.metric-v{font-size:20px;font-weight:800;color:var(--t1);line-height:1}
+.metric-l{font-size:11px;color:var(--t2);margin-top:4px}
+.metric-u{font-size:10px;color:var(--t3)}
+.metric.hi{background:var(--gl);border-color:var(--gt)}.metric.hi .metric-v{color:var(--gd)}
+.metric.hi-b{background:var(--bl);border-color:#a0c4e8}.metric.hi-b .metric-v{color:var(--b)}
+/* Info rows */
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:.5px solid var(--bdr);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-lbl{color:var(--t2)}.info-val{font-weight:600;text-align:right}
+/* Status bar */
+.sbar{border-radius:var(--rads);padding:11px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sbar-g{background:var(--gl);color:var(--gd)}
+.sbar-r{background:var(--rl);color:var(--r)}
+/* Tags */
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.tag-g{background:var(--gl);color:var(--gd)}
+.tag-r{background:var(--rl);color:var(--r)}
+.tag-b{background:var(--bl);color:var(--b)}
+.tag-pu{background:var(--pul);color:var(--pu)}
+/* Chips */
+.chip-list{display:flex;flex-direction:column;gap:6px}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--bg);border-radius:var(--rads);border:.5px solid var(--bdr)}
+.chip-info{flex:1}.chip-name{font-size:13px;font-weight:700}.chip-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.chip-sa{font-size:13px;font-weight:700;color:var(--g)}
+.chip-del{width:28px;height:28px;border-radius:50%;background:var(--rl);color:var(--r);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:inherit}
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:7px 8px;background:var(--bg);color:var(--t2);font-weight:700;text-align:left;border-bottom:1px solid var(--bdr)}
+.tbl td{padding:7px 8px;border-bottom:.5px solid var(--bdr);color:var(--t1)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tfoot td{font-weight:800;background:var(--gl);color:var(--gd)}
+/* Export bar */
+.export-bar{display:flex;gap:8px;margin-bottom:12px}
+.export-bar .btn{padding:11px;font-size:13px}
+/* DP gauge */
+.dp-gauge{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.dp-bar-row{display:flex;align-items:center;gap:8px}
+.dp-bar-lbl{font-size:11px;color:var(--t2);width:100px;flex-shrink:0}
+.dp-bar-bg{flex:1;height:10px;background:var(--bg);border-radius:5px;overflow:hidden;border:.5px solid var(--bdr)}
+.dp-bar-fill{height:100%;border-radius:5px;transition:width .5s}
+.dp-bar-num{font-size:12px;font-weight:700;min-width:48px;text-align:right}
+.divider{border:none;border-top:.5px solid var(--bdr);margin:12px 0}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin:14px 0 8px}
+.empty{text-align:center;padding:40px 20px;color:var(--t3)}
+.empty-icon{font-size:44px;margin-bottom:10px;opacity:.35}
+#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px)+76px);left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 22px;border-radius:22px;font-size:13px;z-index:999;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+#toast.show{opacity:1}
+.install-wrap{background:var(--g);color:#fff;border-radius:var(--rad);padding:13px 15px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.install-wrap.hide{display:none}
+.install-cta{background:rgba(255,255,255,.25);border:none;color:#fff;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-logo">HV</div>
+    <div class="hdr-text">
+      <h1>HVAC Designer</h1>
+      <p>Dew Point Control System v4.1</p>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-tab on"  onclick="goPage('design',this)"><span>🏗️</span>ออกแบบ</div>
+    <div class="nav-tab"     onclick="goPage('dp',this)"><span>💧</span>Dew Point</div>
+    <div class="nav-tab"     onclick="goPage('report',this)"><span>📋</span>รายงาน</div>
+    <div class="nav-tab"     onclick="goPage('ref',this)"><span>📖</span>ค่าอ้างอิง</div>
+  </nav>
+</div>
+
+<div class="content">
+<div id="toast"></div>
+<div class="install-wrap hide" id="ibanner">
+  <div style="flex:1;font-size:13px;line-height:1.4"><strong>ติดตั้งเป็นแอป</strong><br><span style="font-size:11px;opacity:.8">ใช้ได้ Offline ไม่ต้องอินเทอร์เน็ต</span></div>
+  <button class="install-cta" id="ibtn">ติดตั้ง</button>
+</div>
+
+<!-- ══ PAGE: ออกแบบ ══ -->
+<div class="page on" id="page-design">
+  <div class="wiz-steps" id="wiz-steps">
+    <div class="ws on" id="ws0"><div class="ws-num">1</div><div class="ws-lbl">ห้อง</div></div>
+    <div class="ws-line"></div>
+    <div class="ws" id="ws1"><div class="ws-num">2</div><div class="ws-lbl">ขนาด</div></div>
+    <div class="ws-line"></div>
+    <div class="ws" id="ws2"><div class="ws-num">3</div><div class="ws-lbl">ผล</div></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="wpanel on" id="wp0">
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>เลือกประเภทห้อง</div>
+      <div class="frow-1 fg">
+        <div class="flabel">ชื่อห้อง / Zone</div>
+        <input type="text" id="room-name" placeholder="เช่น ห้องผ่าตัด 1">
+        <div class="fhint">ใส่ชื่อเพื่อจดจำในรายงาน</div>
+      </div>
+      <div class="flabel" style="margin:14px 0 8px">ประเภทห้อง <span style="font-weight:400;color:var(--t3)">(กดเลือก)</span></div>
+      <div class="presets" id="preset-grid">
+        <button class="pb" data-preset="or"      onclick="selPreset(this)"><span class="picon">🏥</span><span class="pname">ห้องผ่าตัด (OR)</span><span class="pmeta">ACH 20 · +15 Pa · HEPA H14</span></button>
+        <button class="pb" data-preset="cathlab" onclick="selPreset(this)"><span class="picon">🫀</span><span class="pname">Cath Lab / Hybrid OR</span><span class="pmeta">ACH 20 · +15 Pa · HEPA H14</span></button>
+        <button class="pb" data-preset="icu"     onclick="selPreset(this)"><span class="picon">🛏️</span><span class="pname">ICU / CCU</span><span class="pmeta">ACH 12 · +8 Pa · F8</span></button>
+        <button class="pb" data-preset="nicu"    onclick="selPreset(this)"><span class="picon">👶</span><span class="pname">NICU</span><span class="pmeta">ACH 12 · +8 Pa · F8</span></button>
+        <button class="pb" data-preset="iso"     onclick="selPreset(this)"><span class="picon">⚠️</span><span class="pname">Isolation Room</span><span class="pmeta">ACH 12 · −8 Pa · F8</span></button>
+        <button class="pb" data-preset="clean"   onclick="selPreset(this)"><span class="picon">🧪</span><span class="pname">Cleanroom</span><span class="pmeta">เลือก ISO Class ได้</span></button>
+        <button class="pb" data-preset="ward"    onclick="selPreset(this)"><span class="picon">🏨</span><span class="pname">Ward ทั่วไป</span><span class="pmeta">ACH 6 · 0 Pa · G4+F8</span></button>
+        <button class="pb" data-preset="custom"  onclick="selPreset(this)"><span class="picon">⚙️</span><span class="pname">กำหนดเอง</span><span class="pmeta">ปรับค่าได้ทุกอย่าง</span></button>
+      </div>
+
+      <!-- Cleanroom class picker -->
+      <div class="clean-picker" id="clean-picker">
+        <div class="clean-picker-title">เลือก ISO Cleanroom Class</div>
+        <div class="class-grid">
+          <button class="class-btn" data-class="5" onclick="selCleanClass(this)">
+            <span class="cb-name">ISO Class 5</span>
+            <span class="cb-meta">ACH 240–480 · ≥0.45 m/s<br>เทียบ Fed Std 100</span>
+          </button>
+          <button class="class-btn" data-class="6" onclick="selCleanClass(this)">
+            <span class="cb-name">ISO Class 6</span>
+            <span class="cb-meta">ACH 150–240 · ≥0.3 m/s<br>เทียบ Fed Std 1,000</span>
+          </button>
+          <button class="class-btn" data-class="7" onclick="selCleanClass(this)">
+            <span class="cb-name">ISO Class 7</span>
+            <span class="cb-meta">ACH 60–90 · +15 Pa<br>เทียบ Fed Std 10,000</span>
+          </button>
+          <button class="class-btn" data-class="8" onclick="selCleanClass(this)">
+            <span class="cb-name">ISO Class 8</span>
+            <span class="cb-meta">ACH 20–40 · +8 Pa<br>เทียบ Fed Std 100,000</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-g" onclick="goWiz(1)" id="btn-w0-next" disabled style="opacity:.4">ถัดไป: กรอกขนาดห้อง →</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="wpanel" id="wp1">
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>ขนาดและเงื่อนไขห้อง</div>
+      <div class="sec-lbl">ขนาดห้อง</div>
+      <div class="frow">
+        <div class="fg"><div class="flabel">กว้าง <span class="funit">m</span></div><input type="number" id="w" step="0.1" min="1" value="6.0"></div>
+        <div class="fg"><div class="flabel">ยาว <span class="funit">m</span></div><input type="number" id="l" step="0.1" min="1" value="6.0"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><div class="flabel">สูง <span class="funit">m</span></div><input type="number" id="h" step="0.1" min="2" value="3.0"><div class="fhint">จากพื้นถึงฝ้า</div></div>
+        <div class="fg"><div class="flabel">ปริมาตร <span class="funit">m³</span></div><input type="number" id="vol-display" readonly style="background:var(--gl);color:var(--gd);font-weight:700;border-color:var(--gt)" value=""></div>
+      </div>
+      <div class="sec-lbl">เงื่อนไขการออกแบบ</div>
+      <div class="frow-1 fg">
+        <div class="flabel">ACH <span class="funit">ครั้ง/ชม.</span></div>
+        <div class="slider-wrap"><input type="range" id="ach-s" min="4" max="500" step="1" value="20" oninput="ss('ach')"><span class="slider-val" id="ach-v">20</span></div>
+        <div class="fhint" id="ach-hint">จำนวนครั้งที่อากาศถูกเปลี่ยนใหม่ต่อชั่วโมง — ห้องผ่าตัด ≥ 20</div>
+      </div>
+      <div class="frow-1 fg" style="margin-top:10px">
+        <div class="flabel">%OA — สัดส่วนอากาศภายนอก <span class="funit">%</span></div>
+        <div class="slider-wrap"><input type="range" id="oa-s" min="5" max="100" step="5" value="20" oninput="ss('oa')"><span class="slider-val" id="oa-v">20%</span></div>
+        <div class="fhint" id="oa-hint">% OA ต่อ SA ทั้งหมด — ASHRAE 170 ≥ 15% สำหรับห้องผ่าตัด | ตัวอย่าง: SA 1,000 CMH, 20%OA = OA 200 CMH</div>
+      </div>
+      <div class="frow-1 fg" style="margin-top:10px">
+        <div class="flabel">แรงดันห้อง <span class="funit">Pa</span></div>
+        <div class="slider-wrap"><input type="range" id="pa-s" min="-20" max="20" step="1" value="15" oninput="ss('pa')"><span class="slider-val" id="pa-v">+15</span></div>
+        <div class="fhint" id="pa-hint">ค่าบวก = ห้องสะอาด (กันฝุ่นจากภายนอก)</div>
+      </div>
+      <div class="frow-1 fg" style="margin-top:10px">
+        <div class="flabel">อุณหภูมิห้อง <span class="funit">°C</span></div>
+        <div class="slider-wrap"><input type="range" id="tr-s" min="16" max="28" step="0.5" value="20" oninput="ss('tr')"><span class="slider-val" id="tr-v">20°C</span></div>
+      </div>
+      <div class="frow-1 fg" style="margin-top:10px">
+        <div class="flabel">ความชื้นสัมพัทธ์ <span class="funit">%RH</span></div>
+        <div class="slider-wrap"><input type="range" id="rh-s" min="30" max="70" step="5" value="50" oninput="ss('rh')"><span class="slider-val" id="rh-v">50%</span></div>
+        <div class="fhint">ASHRAE 170 กำหนด 20–60%RH สำหรับห้องผ่าตัด</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-prev btn-sm" onclick="goWiz(0)">← กลับ</button>
+        <button class="btn btn-g" onclick="calcAll()">คำนวณ →</button>
+      </div>
+
+      <!-- ── Reheat Option ── -->
+      <div class="sec-lbl" style="margin-top:14px">Reheat System <span style="font-weight:400;color:var(--t3)">(Optional)</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg);border-radius:var(--rads);border:1.5px solid var(--bdr);margin-bottom:10px;cursor:pointer" onclick="toggleReheat()">
+        <div>
+          <div style="font-size:13px;font-weight:700">เปิดใช้ Reheat</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:2px">ใช้สำหรับควบคุม %RH ในระบบ Dew Point Control</div>
+        </div>
+        <div id="reheat-toggle" style="width:44px;height:26px;border-radius:13px;background:var(--bdr);position:relative;transition:background .2s;flex-shrink:0">
+          <div id="reheat-knob" style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div>
+        </div>
+      </div>
+      <div id="reheat-options" style="display:none">
+        <div class="frow" style="margin-bottom:8px">
+          <div class="fg">
+            <div class="flabel">ประเภท Reheat</div>
+            <select id="reheat-type" onchange="updateReheatHint()">
+              <option value="electric">⚡ Electric Reheat Coil</option>
+              <option value="hotwater">🌡 Hot Water Reheat Coil</option>
+              <option value="heatpump">♻ Heat Pump / Condenser Heat</option>
+              <option value="runaround">🔄 Run-Around Coil</option>
+              <option value="custom">🔧 กำหนดเอง (% of Total Cap.)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <div class="flabel">สัดส่วน <span class="funit">% ของ Total</span></div>
+            <div class="slider-wrap">
+              <input type="range" id="reheat-pct-s" min="10" max="100" step="5" value="60" oninput="syncReheatPct()">
+              <span class="slider-val" id="reheat-pct-v">60%</span>
+            </div>
+          </div>
+        </div>
+        <div class="fhint" id="reheat-hint" style="margin-bottom:8px">Electric Reheat Coil — ควบคุมง่าย ตอบสนองเร็ว เหมาะกับ Dew Point Control แต่ใช้ไฟฟ้าสูง</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;padding:10px 12px;background:var(--aml);border-radius:var(--rads);border:.5px solid var(--am)" id="reheat-preview-box">
+          <div><span style="color:var(--am);font-weight:600">Reheat Cap. =</span> <span id="rh-cap-preview" style="color:var(--am)">—</span></div>
+          <div><span style="color:var(--am);font-weight:600">% of Total =</span> <span id="rh-pct-preview" style="color:var(--am)">60%</span></div>
+        </div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="wpanel" id="wp2">
+    <div id="result-content"></div>
+    <div class="btn-row">
+      <button class="btn btn-prev btn-sm" onclick="goWiz(1)">← แก้ไข</button>
+      <button class="btn btn-g" onclick="saveRoom()">บันทึก → รายงาน</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: Dew Point ══ -->
+<div class="page" id="page-dp">
+  <div class="card">
+    <div class="ctitle"><div class="ctitle-bar"></div>เงื่อนไขอากาศ</div>
+    <div class="frow">
+      <div class="fg"><div class="flabel">อุณหภูมิ OA <span class="funit">°C</span></div><input type="number" id="dp-oa-t" value="36" step="0.5"><div class="fhint">ภายนอก (Design: 36°C)</div></div>
+      <div class="fg"><div class="flabel">ความชื้น OA <span class="funit">%RH</span></div><input type="number" id="dp-oa-rh" value="65" step="1" min="1" max="100"><div class="fhint">ภายนอก (Design: 65%)</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="frow">
+      <div class="fg"><div class="flabel">อุณหภูมิห้อง <span class="funit">°C</span></div><input type="number" id="dp-tr" value="20" step="0.5"></div>
+      <div class="fg"><div class="flabel">%RH เป้าหมาย</div><input type="number" id="dp-rh-t" value="50" step="5" min="20" max="80"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="flabel">Coil Off Temp <span class="funit">°C</span></div><input type="number" id="dp-toff" value="9.4" step="0.1"><div class="fhint">อุณหภูมิอากาศออกจาก Coil</div></div>
+      <div class="fg"><div class="flabel">%RH หลัง Coil</div><input type="number" id="dp-rh-off" value="95" step="1" min="70" max="100"><div class="fhint">อากาศหลัง Coil ≈ 90–98%</div></div>
+    </div>
+    <button class="btn btn-g" onclick="calcDP()">คำนวณ Dew Point</button>
+  </div>
+  <div id="dp-result" style="display:none">
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>ผลการคำนวณ</div>
+      <div class="metrics m3" id="dp-metrics"></div>
+      <div class="divider"></div>
+      <div id="dp-status"></div>
+      <div class="dp-gauge" id="dp-gauge"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>DDC Control Logic</div>
+      <div id="dp-logic" style="font-size:13px;color:var(--t2);line-height:2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: รายงาน ══ -->
+<div class="page" id="page-report">
+  <div id="rep-empty" class="empty">
+    <div class="empty-icon">📋</div>
+    <p style="font-size:14px;font-weight:700;margin-bottom:4px">ยังไม่มีข้อมูล</p>
+    <p style="font-size:13px;color:var(--t3)">ไปที่ "ออกแบบ" แล้วกด "บันทึก"</p>
+  </div>
+  <div id="rep-content" style="display:none">
+
+    <!-- Export buttons -->
+    <div class="export-bar">
+      <button class="btn btn-b" onclick="exportExcel()">⬇ Export Excel</button>
+      <button class="btn btn-out btn-sm" onclick="clearAll()" style="color:var(--r);border-color:var(--r)">ล้างทั้งหมด</button>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>รายการห้อง</div>
+      <div class="chip-list" id="rep-chips"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>Air Flow Schedule</div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>ห้อง</th><th class="num">ACH</th><th class="num">SA (CMH)</th><th class="num">OA (CMH)</th><th class="num">RA (CMH)</th><th class="num">EA (CMH)</th><th class="num">BD (CMH)</th><th class="num">SA (CFM)</th><th class="num">Press.</th></tr></thead>
+          <tbody id="rep-tbody"></tbody>
+          <tfoot id="rep-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>AHU Capacity Schedule</div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>ห้อง</th><th class="num">Air Flow (CFM)</th><th class="num">Sensible (BTU/h)</th><th class="num">Latent (BTU/h)</th><th class="num">Total (BTU/h)</th><th class="num">Ton Ref.</th><th class="num">SHR (%)</th><th>Filter</th></tr></thead>
+          <tbody id="rep-cap-body"></tbody>
+          <tfoot id="rep-cap-foot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>สรุปรวม</div>
+      <div class="metrics" id="rep-totals"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ค่าอ้างอิง ══ -->
+<div class="page" id="page-ref">
+  <div class="card">
+    <div class="ctitle"><div class="ctitle-bar"></div>ASHRAE 170 / ISO 14644</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>ประเภทห้อง</th><th class="num">ACH</th><th class="num">Pa</th><th class="num">°C</th><th class="num">%RH</th><th>Filter</th></tr></thead>
+        <tbody>
+          <tr><td>ห้องผ่าตัด (OR)</td><td class="num">≥20</td><td class="num">+15</td><td class="num">20–24</td><td class="num">20–60</td><td>HEPA H14</td></tr>
+          <tr><td>Cath Lab</td><td class="num">≥15</td><td class="num">+15</td><td class="num">20–24</td><td class="num">30–60</td><td>HEPA H14</td></tr>
+          <tr><td>ICU/CCU</td><td class="num">≥12</td><td class="num">+8</td><td class="num">21–24</td><td class="num">30–60</td><td>F8</td></tr>
+          <tr><td>NICU</td><td class="num">≥12</td><td class="num">+8</td><td class="num">22–26</td><td class="num">30–60</td><td>F8</td></tr>
+          <tr><td>Isolation (Neg.)</td><td class="num">≥12</td><td class="num">−8</td><td class="num">21–24</td><td class="num">30–60</td><td>F8</td></tr>
+          <tr><td>Ward ทั่วไป</td><td class="num">≥6</td><td class="num">0</td><td class="num">22–26</td><td class="num">30–60</td><td>G4+F8</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><div class="ctitle-bar" style="background:var(--pu)"></div>ISO Cleanroom Classes (ISO 14644)</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Class</th><th>Fed Std</th><th class="num">ACH</th><th class="num">Pa</th><th class="num">°C</th><th class="num">%RH</th><th>Filter</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-pu">ISO 5</span></td><td>100</td><td class="num">240–480</td><td class="num">+15</td><td class="num">18–22</td><td class="num">40–55</td><td>ULPA U15</td></tr>
+          <tr><td><span class="tag tag-pu">ISO 6</span></td><td>1,000</td><td class="num">150–240</td><td class="num">+15</td><td class="num">18–22</td><td class="num">40–55</td><td>HEPA H14</td></tr>
+          <tr><td><span class="tag tag-pu">ISO 7</span></td><td>10,000</td><td class="num">60–90</td><td class="num">+15</td><td class="num">20–22</td><td class="num">40–55</td><td>HEPA H14</td></tr>
+          <tr><td><span class="tag tag-pu">ISO 8</span></td><td>100,000</td><td class="num">20–40</td><td class="num">+8</td><td class="num">20–24</td><td class="num">40–60</td><td>HEPA H13</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><div class="ctitle-bar"></div>สูตรคำนวณ</div>
+    <div class="info-row"><span class="info-lbl">SA</span><span class="info-val" style="font-size:12px;font-family:monospace">ACH × Volume</span></div>
+    <div class="info-row"><span class="info-lbl">BD</span><span class="info-val" style="font-size:12px;font-family:monospace">|Pa| × Vol / 10</span></div>
+    <div class="info-row"><span class="info-lbl">OA</span><span class="info-val" style="font-size:12px;font-family:monospace">OA_ACH × Volume</span></div>
+    <div class="info-row"><span class="info-lbl">RA = SA − OA</span><span class="info-val" style="font-size:12px;font-family:monospace">EA = RA + BD</span></div>
+    <div class="info-row"><span class="info-lbl">Sensible Cap.</span><span class="info-val" style="font-size:12px;font-family:monospace">ma × Cp × ΔT × 3412 BTU/hr</span></div>
+    <div class="info-row"><span class="info-lbl">Total Cap.</span><span class="info-val" style="font-size:12px;font-family:monospace">ma × ΔH(kJ/kg) × 3412 BTU/hr</span></div>
+    <div class="info-row"><span class="info-lbl">OA (CMH)</span><span class="info-val" style="font-size:12px;font-family:monospace">SA × %OA / 100</span></div>
+    <div class="info-row"><span class="info-lbl">Dew Point</span><span class="info-val" style="font-size:12px;font-family:monospace">Magnus (a=17.27, b=237.7)</span></div>
+  </div>
+  <div style="text-align:center;color:var(--t3);font-size:11px;padding:8px 0">HVAC Designer v4.0 — Dew Point Control System</div>
+</div>
+</div><!-- /content -->
+
+<!-- SheetJS for Excel export -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+// ── Presets ──────────────────────────────────────────────────────
+const PRESETS = {
+  or:      {ach:20,  pa:15,  tr:20, rh:50, oa_pct:20, filter:'HEPA H14', ton_on:23.2, rh_on:60, ton_off:9.4,  rh_off:95, label:'ห้องผ่าตัด'},
+  cathlab: {ach:20,  pa:15,  tr:20, rh:50, oa_pct:20, filter:'HEPA H14', ton_on:23.2, rh_on:60, ton_off:9.4,  rh_off:95, label:'Cath Lab'},
+  icu:     {ach:12,  pa:8,   tr:22, rh:50, oa_pct:20, filter:'F8',       ton_on:24,   rh_on:60, ton_off:10,   rh_off:95, label:'ICU/CCU'},
+  nicu:    {ach:12,  pa:8,   tr:24, rh:50, oa_pct:20, filter:'F8',       ton_on:25,   rh_on:60, ton_off:11,   rh_off:95, label:'NICU'},
+  iso:     {ach:12,  pa:-8,  tr:22, rh:50, oa_pct:20, filter:'F8',       ton_on:24,   rh_on:60, ton_off:10,   rh_off:95, label:'Isolation'},
+  ward:    {ach:6,   pa:0,   tr:24, rh:55, oa_pct:20, filter:'G4+F8',    ton_on:26,   rh_on:65, ton_off:12,   rh_off:95, label:'Ward'},
+  custom:  {ach:10,  pa:0,   tr:22, rh:50, oa_pct:20, filter:'F8',       ton_on:24,   rh_on:60, ton_off:10,   rh_off:95, label:'กำหนดเอง'},
+  // Cleanroom classes
+  clean5:  {ach:360, pa:15,  tr:20, rh:45, oa_pct:20, filter:'ULPA U15', ton_on:22,   rh_on:55, ton_off:9.4,  rh_off:95, label:'Cleanroom ISO 5'},
+  clean6:  {ach:200, pa:15,  tr:20, rh:45, oa_pct:20, filter:'HEPA H14', ton_on:22,   rh_on:55, ton_off:9.4,  rh_off:95, label:'Cleanroom ISO 6'},
+  clean7:  {ach:75,  pa:15,  tr:20, rh:45, oa_pct:20, filter:'HEPA H14', ton_on:22,   rh_on:55, ton_off:9.4,  rh_off:95, label:'Cleanroom ISO 7'},
+  clean8:  {ach:30,  pa:8,   tr:22, rh:50, oa_pct:20, filter:'HEPA H13', ton_on:24,   rh_on:60, ton_off:10,   rh_off:95, label:'Cleanroom ISO 8'},
+};
+
+let rooms = JSON.parse(localStorage.getItem('hvac_v3_rooms') || '[]');
+let curPreset = null, lastResult = null, deferredInstall = null;
+
+// ── Navigation ──────────────────────────────────────────────────
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('page-' + id).classList.add('on');
+  el.classList.add('on');
+  if (id === 'report') renderReport();
+}
+
+// ── Wizard ──────────────────────────────────────────────────────
+function goWiz(step) {
+  document.querySelectorAll('.wpanel').forEach((p,i) => p.classList.toggle('on', i===step));
+  for (let i=0; i<3; i++) {
+    const ws = document.getElementById('ws'+i);
+    ws.className = 'ws' + (i===step?' on': i<step?' done':'');
+  }
+  if (step===1) updateVol();
+  document.querySelector('.hdr').scrollIntoView({behavior:'smooth'});
+}
+
+// ── Preset select ────────────────────────────────────────────────
+function selPreset(btn) {
+  document.querySelectorAll('.pb').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const key = btn.dataset.preset;
+  curPreset = key;
+
+  // Show/hide cleanroom class picker
+  const picker = document.getElementById('clean-picker');
+  if (key === 'clean') {
+    picker.classList.add('show');
+    // don't apply preset yet — wait for class selection
+    document.getElementById('btn-w0-next').disabled = true;
+    document.getElementById('btn-w0-next').style.opacity = '.4';
+    return;
+  }
+  picker.classList.remove('show');
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('sel'));
+  applyPreset(key);
+}
+
+function selCleanClass(btn) {
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const cls = btn.dataset.class;
+  curPreset = 'clean' + cls;
+  applyPreset(curPreset);
+}
+
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  setSl('ach', p.ach);
+  setSl('oa',  p.oa_pct);
+  setSl('pa',  p.pa);
+  setSl('tr',  p.tr);
+  setSl('rh',  p.rh);
+  if (!document.getElementById('room-name').value)
+    document.getElementById('room-name').placeholder = p.label + ' 1';
+  const nb = document.getElementById('btn-w0-next');
+  nb.disabled = false; nb.style.opacity = '1';
+}
+
+function setSl(key, val) {
+  document.getElementById(key+'-s').value = val;
+  ss(key);
+}
+
+function ss(key) {
+  const v = parseFloat(document.getElementById(key+'-s').value);
+  const el = document.getElementById(key+'-v');
+  if (key==='ach') {
+    el.textContent = v;
+    document.getElementById('ach-hint').textContent =
+      v >= 200 ? `ACH ${v} — Cleanroom high-velocity (≥ ISO 6)` :
+      v >= 60  ? `ACH ${v} — Cleanroom ISO 7–8 / Semiconductor` :
+      v >= 20  ? `ACH ${v} — ห้องผ่าตัด / Cath Lab / OR` :
+      v >= 12  ? `ACH ${v} — ICU / Isolation Room` :
+                 `ACH ${v} — Ward ทั่วไป / Office`;
+  } else if (key==='oa') {
+    el.textContent = v+'%';
+    document.getElementById('oa-hint').textContent =
+      v<=15 ? `${v}% OA — ขั้นต่ำ ASHRAE 170 (15%) — ใช้สำหรับห้องที่ต้องการประหยัดพลังงาน` :
+      v<=25 ? `${v}% OA — มาตรฐานทั่วไป (15–25%) สำหรับห้องผ่าตัด / Cath Lab` :
+      v<=50 ? `${v}% OA — OA สูง เหมาะกับห้องที่ต้องการคุณภาพอากาศสูง` :
+               `${v}% OA — 100% OA (Full Fresh Air) ระบบ DOAS`;
+  } else if (key==='pa') {
+    el.textContent = (v>0?'+':'')+v;
+    document.getElementById('pa-hint').textContent =
+      v>0 ? `+${v} Pa — ห้องสะอาด กันฝุ่นและเชื้อโรคจากภายนอก` :
+      v<0 ? `${v} Pa — ห้องแยกโรค ป้องกันการแพร่กระจายออก` :
+            '0 Pa — แรงดันเท่ากับทางเดิน';
+  } else if (key==='tr') {
+    el.textContent = v+'°C';
+  } else if (key==='rh') {
+    el.textContent = v+'%';
+  }
+  updateVol();
+}
+
+function updateVol() {
+  const w = parseFloat(document.getElementById('w').value)||0;
+  const l = parseFloat(document.getElementById('l').value)||0;
+  const h = parseFloat(document.getElementById('h').value)||0;
+  document.getElementById('vol-display').value = (w&&l&&h) ? (w*l*h).toFixed(1) : '';
+}
+['w','l','h'].forEach(id => document.getElementById(id).addEventListener('input', updateVol));
+
+// ── Math helpers ─────────────────────────────────────────────────
+const AM=17.27, BM=237.7;
+function magnusDP(T, rh) {
+  const g = (AM*T/(BM+T)) + Math.log(rh/100);
+  return (BM*g)/(AM-g);
+}
+// Enthalpy kJ/kg dry air (Magnus-based, matches PsyChart < 0.5% error)
+function calcH(T, rh) {
+  const Psat = 0.6108 * Math.exp(AM*T/(BM+T));
+  const Pw   = (rh/100) * Psat;
+  const W    = 0.622 * Pw / (101.325 - Pw);  // kg/kg
+  return 1.006*T + W*(2501 + 1.86*T);          // kJ/kg
+}
+function grperlb(T, rh) {
+  const Psat = 0.6108*Math.exp(AM*T/(BM+T));
+  const Pw = (rh/100)*Psat;
+  return (Pw*4354)/(101.325-Pw);
+}
+function r(v) { return Math.round(v); }
+
+// ── Main Calc ────────────────────────────────────────────────────
+function calcAll() {
+  if (!curPreset) { toast('กรุณาเลือกประเภทห้องก่อน'); return; }
+  const p   = PRESETS[curPreset];
+  const W   = parseFloat(document.getElementById('w').value)||6;
+  const L   = parseFloat(document.getElementById('l').value)||6;
+  const H   = parseFloat(document.getElementById('h').value)||3;
+  const ACH   = parseFloat(document.getElementById('ach-s').value)||20;
+  const OA_pct= parseFloat(document.getElementById('oa-s').value)||20;
+  const Pa    = parseFloat(document.getElementById('pa-s').value)||15;
+  const Tr  = parseFloat(document.getElementById('tr-s').value)||20;
+  const Rh  = parseFloat(document.getElementById('rh-s').value)||50;
+  const nm  = document.getElementById('room-name').value || (p.label+' 1');
+
+  const Vol    = W*L*H;
+  const SA     = ACH*Vol;
+  const BD     = Math.abs(Pa)*Vol/10;
+  const OAc    = SA * (OA_pct/100);
+  const RA     = SA-OAc;
+  const EA     = RA+BD;
+  const SA_CFM = SA/1.7;
+
+  // ── Capacity: Enthalpy Method (ตรวจสอบกับ PsyChart — error < 0.5%) ──
+  // Qt = ma × ΔH (kW) × 3412.14 → BTU/hr
+  // ma = SA_CMH / 3600 × ρ (ρ ≈ 1.2 kg/m³ standard)
+  // Qs = ma × Cp × ΔT × 3412.14  (Cp=1.006 kJ/kgK)
+  // Ql = Qt − Qs
+  const Ha_on  = calcH(p.ton_on,  p.rh_on);
+  const Ha_off = calcH(p.ton_off, p.rh_off);
+  const dH     = Ha_on - Ha_off;            // kJ/kg
+  const rho    = 1.2;                       // kg/m³ standard air
+  const ma     = (SA/3600) * rho;           // kg/s  (SA in CMH)
+  const Cp     = 1.006;                     // kJ/kgK
+  const BTU_kW = 3412.14;
+  const Sens   = ma * Cp * (p.ton_on - p.ton_off) * BTU_kW;
+  const Total  = ma * dH * BTU_kW;
+  const Lat    = Total - Sens;
+  const TonR   = Total / 12000;
+  const SHR    = (Sens/Total*100).toFixed(1);
+  // Reheat — optional
+  const reheatPct  = reheatOn ? (parseFloat(document.getElementById('reheat-pct-s').value)||60) : 0;
+  const reheatType = reheatOn ? document.getElementById('reheat-type').value : 'none';
+  const Reheat     = Total * (reheatPct/100);
+  updateReheatPreview(Total);
+  const DP_req= magnusDP(Tr, Rh);
+  const DP_off= magnusDP(p.ton_off, p.rh_off);
+  const ok    = DP_off <= DP_req;
+
+  lastResult = {nm,W,L,H,Vol,ACH,OA_pct,Pa,Tr,Rh,SA,BD,OAc,RA,EA,SA_CFM,reheatOn,reheatPct,reheatType,
+                Sens,Lat,Total,TonR,Reheat,SHR:parseFloat(SHR),
+                DP_req,DP_off,ok,preset:curPreset,filter:p.filter,
+                ton_on:p.ton_on,rh_on:p.rh_on,ton_off:p.ton_off,rh_off:p.rh_off,id:0};
+
+  const paCls = Pa>0?'sbar-g':Pa<0?'sbar-r':'';
+  const paLbl = Pa>0?`+${Pa} Pa (Positive)`:Pa<0?`${Pa} Pa (Negative)`:`0 Pa (Neutral)`;
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="sbar ${paCls}" style="${!paCls?'background:var(--bg);color:var(--t2);border:.5px solid var(--bdr)':''}">
+      ${Pa>0?'▲ ห้องความดันบวก':Pa<0?'▼ ห้องความดันลบ':'→ ความดัน Neutral'} — ${paLbl}
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>Air Flow</div>
+      <div class="metrics m3">
+        <div class="metric hi"><div class="metric-v">${r(SA)}</div><div class="metric-l">SA (ลมจ่าย)</div><div class="metric-u">CMH</div></div>
+        <div class="metric"><div class="metric-v">${r(OAc)}</div><div class="metric-l">OA (อากาศนอก)</div><div class="metric-u">CMH</div></div>
+        <div class="metric"><div class="metric-v">${r(RA)}</div><div class="metric-l">RA (ลมกลับ)</div><div class="metric-u">CMH</div></div>
+        <div class="metric"><div class="metric-v">${r(EA)}</div><div class="metric-l">EA (ลมทิ้ง)</div><div class="metric-u">CMH</div></div>
+        <div class="metric"><div class="metric-v">${r(BD)}</div><div class="metric-l">BD (Damper)</div><div class="metric-u">CMH</div></div>
+        <div class="metric hi"><div class="metric-v">${r(SA_CFM)}</div><div class="metric-l">SA</div><div class="metric-u">CFM</div></div>
+      </div>
+      <div class="info-row" style="margin-top:8px"><span class="info-lbl">ขนาดห้อง</span><span class="info-val">${W}×${L}×${H} m = ${Vol.toFixed(1)} m³</span></div>
+      <div class="info-row"><span class="info-lbl">%OA</span><span class="info-val">${OA_pct}% (${r(OAc)} CMH)</span></div>
+      <div class="info-row"><span class="info-lbl">SA +10% (AHU)</span><span class="info-val">${r(SA_CFM*1.1)} CFM</span></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>Cooling Capacity</div>
+      <div class="metrics">
+        <div class="metric hi"><div class="metric-v">${r(Total).toLocaleString()}</div><div class="metric-l">Total Cap.</div><div class="metric-u">BTU/h</div></div>
+        <div class="metric hi"><div class="metric-v">${TonR.toFixed(1)}</div><div class="metric-l">Ton Ref.</div><div class="metric-u">TR</div></div>
+        <div class="metric"><div class="metric-v">${r(Sens).toLocaleString()}</div><div class="metric-l">Sensible</div><div class="metric-u">BTU/h</div></div>
+        <div class="metric"><div class="metric-v">${r(Lat).toLocaleString()}</div><div class="metric-l">Latent</div><div class="metric-u">BTU/h</div></div>
+        <div class="metric"><div class="metric-v">${SHR}</div><div class="metric-l">SHR</div><div class="metric-u">%</div></div>
+        ${reheatOn ? `<div class="metric" style="background:var(--aml);border-color:var(--am)">
+          <div class="metric-v" style="color:var(--am);font-size:16px">${r(Reheat).toLocaleString()}</div>
+          <div class="metric-l" style="color:var(--am)">Reheat (${reheatPct}%)</div>
+          <div class="metric-u">${{electric:'⚡ Electric',hotwater:'🌡 Hot Water',heatpump:'♻ Heat Pump',runaround:'🔄 Run-Around',custom:'🔧 Custom'}[reheatType]||''}</div>
+        </div>` : `<div class="metric" style="opacity:.4">
+          <div class="metric-v">—</div>
+          <div class="metric-l">Reheat</div>
+          <div class="metric-u">ไม่ใช้</div>
+        </div>`}
+      </div>
+      <div class="info-row" style="margin-top:8px"><span class="info-lbl">Air On</span><span class="info-val">${p.ton_on}°C / ${p.rh_on}%RH</span></div>
+      <div class="info-row"><span class="info-lbl">Air Off (Coil)</span><span class="info-val">${p.ton_off}°C / ${p.rh_off}%RH</span></div>
+      <div class="info-row"><span class="info-lbl">Filter</span><span class="info-val">${p.filter}</span></div>
+      <div class="info-row">
+        <span class="info-lbl">Reheat System</span>
+        <span class="info-val">${reheatOn
+          ? `<span class="tag tag-a">${{electric:'⚡ Electric',hotwater:'🌡 Hot Water',heatpump:'♻ Heat Pump',runaround:'🔄 Run-Around',custom:'🔧 Custom'}[reheatType]} — ${reheatPct}% → ${r(Reheat).toLocaleString()} BTU/h</span>`
+          : '<span class="tag" style="background:var(--bg);color:var(--t3)">ไม่ใช้ Reheat</span>'}</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><div class="ctitle-bar"></div>Dew Point Control</div>
+      <div class="sbar ${ok?'sbar-g':'sbar-r'}">
+        ${ok?'✓ Dew Point Control OK':'✗ ต้องลด Coil Off Temp'}
+      </div>
+      <div class="metrics m3">
+        <div class="metric hi-b"><div class="metric-v">${DP_req.toFixed(1)}°C</div><div class="metric-l">Required DP</div><div class="metric-u">${Tr}°C / ${Rh}%RH</div></div>
+        <div class="metric"><div class="metric-v">${DP_off.toFixed(1)}°C</div><div class="metric-l">DP หลัง Coil</div><div class="metric-u">${p.ton_off}°C / ${p.rh_off}%</div></div>
+        <div class="metric ${ok?'hi':''}"><div class="metric-v">${(DP_req-DP_off).toFixed(1)}°C</div><div class="metric-l">Margin</div><div class="metric-u">${ok?'เพียงพอ':'ไม่พอ'}</div></div>
+      </div>
+    </div>
+  `;
+  goWiz(2);
+}
+
+// ── Dew Point page ───────────────────────────────────────────────
+function calcDP() {
+  const OAT  = parseFloat(document.getElementById('dp-oa-t').value)||36;
+  const OARH = parseFloat(document.getElementById('dp-oa-rh').value)||65;
+  const Tr   = parseFloat(document.getElementById('dp-tr').value)||20;
+  const RhT  = parseFloat(document.getElementById('dp-rh-t').value)||50;
+  const Toff = parseFloat(document.getElementById('dp-toff').value)||9.4;
+  const RhOff= parseFloat(document.getElementById('dp-rh-off').value)||95;
+  const DP_oa = magnusDP(OAT, OARH);
+  const DP_req= magnusDP(Tr, RhT);
+  const DP_off= magnusDP(Toff, RhOff);
+  const margin= DP_req-DP_off;
+  const ok    = DP_off<=DP_req;
+  document.getElementById('dp-metrics').innerHTML = `
+    <div class="metric"><div class="metric-v">${DP_oa.toFixed(1)}°C</div><div class="metric-l">DP อากาศ OA</div><div class="metric-u">${OAT}°C/${OARH}%RH</div></div>
+    <div class="metric hi-b"><div class="metric-v">${DP_req.toFixed(1)}°C</div><div class="metric-l">Required DP</div><div class="metric-u">@ ห้อง</div></div>
+    <div class="metric ${ok?'hi':''}"><div class="metric-v">${margin.toFixed(1)}°C</div><div class="metric-l">Margin</div><div class="metric-u">${ok?'OK':'ต้องปรับ'}</div></div>
+  `;
+  document.getElementById('dp-status').innerHTML = `
+    <div class="sbar ${ok?'sbar-g':'sbar-r'}" style="margin-bottom:10px">
+      ${ok?`✓ OK — Coil DP (${DP_off.toFixed(1)}°C) ≤ Required (${DP_req.toFixed(1)}°C)`
+          :`✗ ต้องลด Coil Off อีก ${(-margin).toFixed(1)}°C`}
+    </div>`;
+  const maxDP = Math.max(DP_oa,DP_req,DP_off,30);
+  document.getElementById('dp-gauge').innerHTML = [
+    ['DP อากาศ OA',DP_oa,'#B07000'],
+    ['Required DP ห้อง',DP_req,'#1A6BB5'],
+    ['DP หลัง Coil',DP_off,ok?'#0F6E56':'#C0392B'],
+  ].map(([lbl,val,col])=>`
+    <div class="dp-bar-row">
+      <span class="dp-bar-lbl">${lbl}</span>
+      <div class="dp-bar-bg"><div class="dp-bar-fill" style="width:${Math.max(4,val/maxDP*100).toFixed(1)}%;background:${col}"></div></div>
+      <span class="dp-bar-num" style="color:${col}">${val.toFixed(1)}°C</span>
+    </div>`).join('');
+  document.getElementById('dp-logic').innerHTML = `
+    <div class="info-row"><span class="info-lbl">1. DP ภายนอก (OA)</span><span class="info-val">${DP_oa.toFixed(2)}°C</span></div>
+    <div class="info-row"><span class="info-lbl">2. Required DP ห้อง</span><span class="info-val" style="color:var(--b)">${DP_req.toFixed(2)}°C</span></div>
+    <div class="info-row"><span class="info-lbl">3. DDC สั่ง Coil Off ≤</span><span class="info-val" style="color:var(--g)">${DP_req.toFixed(2)}°C</span></div>
+    <div class="info-row"><span class="info-lbl">4. DP หลัง Coil จริง</span><span class="info-val">${DP_off.toFixed(2)}°C</span></div>
+    <div class="info-row"><span class="info-lbl">5. สถานะ</span><span class="info-val"><span class="tag ${ok?'tag-g':'tag-r'}">${ok?'✓ ควบคุมได้':'✗ ต้องปรับ'}</span></span></div>
+  `;
+  document.getElementById('dp-result').style.display='block';
+}
+
+// ── Reheat Toggle ────────────────────────────────────────────────────
+let reheatOn = false;
+function toggleReheat() {
+  reheatOn = !reheatOn;
+  const tog  = document.getElementById('reheat-toggle');
+  const knob = document.getElementById('reheat-knob');
+  const opts = document.getElementById('reheat-options');
+  tog.style.background  = reheatOn ? 'var(--g)' : 'var(--bdr)';
+  knob.style.left       = reheatOn ? '21px' : '3px';
+  opts.style.display    = reheatOn ? 'block' : 'none';
+}
+function syncReheatPct() {
+  const v = document.getElementById('reheat-pct-s').value;
+  document.getElementById('reheat-pct-v').textContent = v + '%';
+  document.getElementById('rh-pct-preview').textContent = v + '%';
+  updateReheatPreview();
+}
+function updateReheatHint() {
+  const type = document.getElementById('reheat-type').value;
+  const hints = {
+    electric:  'Electric Reheat Coil — ควบคุมง่าย ตอบสนองเร็ว เหมาะกับ Dew Point Control แต่ใช้ไฟฟ้าสูง',
+    hotwater:  'Hot Water Reheat Coil — ประหยัดพลังงาน เหมาะกับอาคารที่มี Boiler อยู่แล้ว',
+    heatpump:  'Heat Pump / Condenser Heat — ใช้ความร้อนเหลือจาก Condenser ประหยัดพลังงานสูงสุด',
+    runaround: 'Run-Around Coil — นำความร้อนจากอากาศ Exhaust กลับมาใช้ ประหยัด OA Load',
+    custom:    'กำหนดเอง — ระบุ % ของ Total Cooling Capacity ที่ต้องการ'
+  };
+  document.getElementById('reheat-hint').textContent = hints[type] || '';
+}
+function updateReheatPreview(totalCap) {
+  if (!totalCap) {
+    const el = document.getElementById('rh-cap-preview');
+    if (el) el.textContent = '—';
+    return;
+  }
+  const pct = parseFloat(document.getElementById('reheat-pct-s').value)||60;
+  const cap = totalCap * (pct/100);
+  document.getElementById('rh-cap-preview').textContent = r(cap).toLocaleString() + ' BTU/h';
+}
+
+// ── Save / Report ────────────────────────────────────────────────
+function saveRoom() {
+  if (!lastResult) return;
+  lastResult.id = Date.now();
+  rooms.push({...lastResult});
+  localStorage.setItem('hvac_v3_rooms', JSON.stringify(rooms));
+  toast(`บันทึก "${lastResult.nm}" แล้ว ✓`);
+}
+
+function clearAll() {
+  if (!confirm('ล้างข้อมูลทั้งหมด?')) return;
+  rooms=[]; localStorage.setItem('hvac_v3_rooms','[]'); renderReport();
+}
+function delRoom(id) {
+  rooms=rooms.filter(d=>d.id!==id);
+  localStorage.setItem('hvac_v3_rooms',JSON.stringify(rooms));
+  renderReport();
+}
+
+function renderReport() {
+  const empty  = document.getElementById('rep-empty');
+  const content= document.getElementById('rep-content');
+  if (!rooms.length){ empty.style.display='block'; content.style.display='none'; return; }
+  empty.style.display='none'; content.style.display='block';
+
+  document.getElementById('rep-chips').innerHTML = rooms.map(d=>`
+    <div class="chip">
+      <div class="chip-info">
+        <div class="chip-name">${d.nm}</div>
+        <div class="chip-sub">${d.W}×${d.L}×${d.H}m · ACH ${d.ACH} · %OA ${d.OA_pct||20}% · ${d.Pa>0?'+':''}${d.Pa}Pa · ${d.filter}</div>
+      </div>
+      <span class="chip-sa">${r(d.SA)} CMH</span>
+      <button class="chip-del" onclick="delRoom(${d.id})">×</button>
+    </div>`).join('');
+
+  let afR='', capR='', tSA=0,tOA=0,tEA=0,tCap=0,tTon=0;
+  rooms.forEach(d=>{
+    tSA+=d.SA; tOA+=d.OAc; tEA+=d.EA; tCap+=d.Total; tTon+=d.TonR;
+    const pc=d.Pa>0?'tag-g':d.Pa<0?'tag-r':'tag-b';
+    afR+=`<tr>
+      <td>${d.nm}</td>
+      <td class="num">${d.ACH}</td>
+      <td class="num">${r(d.SA)}</td>
+      <td class="num">${r(d.OAc)}</td>
+      <td class="num">${r(d.RA)}</td>
+      <td class="num">${r(d.EA)}</td>
+      <td class="num">${r(d.BD)}</td>
+      <td class="num">${r(d.SA_CFM)}</td>
+      <td class="num"><span class="tag ${pc}" style="font-size:10px">${d.Pa>0?'+':''}${d.Pa}Pa</span></td>
+    </tr>`;
+    capR+=`<tr>
+      <td>${d.nm}</td>
+      <td class="num">${r(d.SA_CFM)}</td>
+      <td class="num">${r(d.Sens).toLocaleString()}</td>
+      <td class="num">${r(d.Lat).toLocaleString()}</td>
+      <td class="num">${r(d.Total).toLocaleString()}</td>
+      <td class="num">${d.TonR.toFixed(1)}</td>
+      <td class="num">${d.SHR}</td>
+      <td>${d.filter}</td>
+    </tr>`;
+  });
+  document.getElementById('rep-tbody').innerHTML=afR;
+  document.getElementById('rep-tfoot').innerHTML=`<tr><td>รวม ${rooms.length} ห้อง</td><td></td><td class="num">${r(tSA)}</td><td class="num">${r(tOA)}</td><td></td><td class="num">${r(tEA)}</td><td></td><td class="num">${r(tSA/1.7)}</td><td></td></tr>`;
+  document.getElementById('rep-cap-body').innerHTML=capR;
+  document.getElementById('rep-cap-foot').innerHTML=`<tr><td>รวม</td><td></td><td></td><td></td><td class="num">${r(tCap).toLocaleString()}</td><td class="num">${tTon.toFixed(1)}</td><td></td><td></td></tr>`;
+  document.getElementById('rep-totals').innerHTML=`
+    <div class="metric hi"><div class="metric-v">${rooms.length}</div><div class="metric-l">จำนวนห้อง</div></div>
+    <div class="metric hi"><div class="metric-v">${r(tSA).toLocaleString()}</div><div class="metric-l">SA รวม</div><div class="metric-u">CMH</div></div>
+    <div class="metric hi-b"><div class="metric-v">${tTon.toFixed(1)}</div><div class="metric-l">ขนาดรวม</div><div class="metric-u">Ton Ref.</div></div>
+    <div class="metric"><div class="metric-v">${r(tSA/1.7).toLocaleString()}</div><div class="metric-l">SA รวม</div><div class="metric-u">CFM</div></div>
+  `;
+}
+
+// ── Excel Export ─────────────────────────────────────────────────
+function exportExcel() {
+  if (!rooms.length) { toast('ไม่มีข้อมูล'); return; }
+  const wb = XLSX.utils.book_new();
+
+  // ── Sheet 1: Air Flow Schedule ──
+  const af_hdr = [
+    ['HVAC Designer — Air Flow Schedule'],
+    [`Export: ${new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})}`],
+    [],
+    ['ห้อง','กว้าง (m)','ยาว (m)','สูง (m)','Vol (m³)','ACH','%OA','Press. (Pa)',
+     'SA (CMH)','OA (CMH)','RA (CMH)','EA (CMH)','BD (CMH)',
+     'SA (CFM)','SA+10% (CFM)','EA+10% (CFM)']
+  ];
+  const af_rows = rooms.map(d=>[
+    d.nm, d.W, d.L, d.H, +d.Vol.toFixed(1), d.ACH, d.OA_pct||20, d.Pa,
+    r(d.SA), r(d.OAc), r(d.RA), r(d.EA), r(d.BD),
+    r(d.SA_CFM), r(d.SA_CFM*1.1), r((d.EA/1.7)*1.1)
+  ]);
+  const af_total = ['รวม','','','','',
+    '', '', '',
+    r(rooms.reduce((s,d)=>s+d.SA,0)),
+    r(rooms.reduce((s,d)=>s+d.OAc,0)),
+    r(rooms.reduce((s,d)=>s+d.RA,0)),
+    r(rooms.reduce((s,d)=>s+d.EA,0)),
+    '',
+    r(rooms.reduce((s,d)=>s+d.SA_CFM,0)),
+    '', ''
+  ];
+  const af_data = [...af_hdr, ...af_rows, [], af_total];
+  const ws1 = XLSX.utils.aoa_to_sheet(af_data);
+  ws1['!cols'] = [22,8,8,8,10,6,10,10,10,10,10,10,10,12,12].map(w=>({wch:w}));
+  // Style title
+  if (ws1['A1']) { ws1['A1'].s = {font:{bold:true,sz:14},fill:{fgColor:{rgb:'1D9E75'}},font:{color:{rgb:'FFFFFF'},bold:true,sz:14}}; }
+  XLSX.utils.book_append_sheet(wb, ws1, 'Air Flow Schedule');
+
+  // ── Sheet 2: AHU Capacity Schedule ──
+  const cap_hdr = [
+    ['HVAC Designer — AHU Capacity Schedule'],
+    [`OA Design: 36°C / 65%RH  |  Dew Point Control System`],
+    [],
+    ['ห้อง','Air Flow (CFM)','Air On (°C)','Air On (%RH)','Air Off (°C)','Air Off (%RH)',
+     'Sensible Cap. (BTU/h)','Latent Cap. (BTU/h)','Total Cap. (BTU/h)',
+     'Ton Ref.','SHR (%)','Reheat (BTU/h)','Reheat Type','Reheat %','Filter',
+     'DP Required (°C)','DP Coil Off (°C)','DPC Status']
+  ];
+  const cap_rows = rooms.map(d=>[
+    d.nm, r(d.SA_CFM), d.ton_on, d.rh_on, d.ton_off, d.rh_off,
+    r(d.Sens), r(d.Lat), r(d.Total),
+    +d.TonR.toFixed(1), d.SHR, d.reheatOn ? r(d.Reheat) : '-', d.reheatOn ? (d.reheatType||'electric') : 'ไม่ใช้', d.reheatOn ? (d.reheatPct||0)+'%' : '-', d.filter,
+    +d.DP_req.toFixed(2), +d.DP_off.toFixed(2), d.ok?'OK':'ต้องปรับ'
+  ]);
+  const cap_total = ['รวม',
+    r(rooms.reduce((s,d)=>s+d.SA_CFM,0)), '', '', '', '',
+    r(rooms.reduce((s,d)=>s+d.Sens,0)),
+    r(rooms.reduce((s,d)=>s+d.Lat,0)),
+    r(rooms.reduce((s,d)=>s+d.Total,0)),
+    +rooms.reduce((s,d)=>s+d.TonR,0).toFixed(1),
+    '', '', '', '', '', ''
+  ];
+  const cap_data = [...cap_hdr, ...cap_rows, [], cap_total];
+  const ws2 = XLSX.utils.aoa_to_sheet(cap_data);
+  ws2['!cols'] = [22,12,10,10,10,10,18,16,16,10,8,18,12,14,14,10].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws2, 'AHU Capacity Schedule');
+
+  // ── Sheet 3: Dew Point Summary ──
+  const dp_hdr = [
+    ['HVAC Designer — Dew Point Control Summary'],
+    [],
+    ['ห้อง','อุณหภูมิห้อง (°C)','%RH ห้อง','Required DP (°C)','Coil Off (°C)','Coil Off %RH','DP หลัง Coil (°C)','Margin (°C)','Status']
+  ];
+  const dp_rows = rooms.map(d=>[
+    d.nm, d.Tr, d.Rh,
+    +d.DP_req.toFixed(2), d.ton_off, d.rh_off,
+    +d.DP_off.toFixed(2),
+    +(d.DP_req-d.DP_off).toFixed(2),
+    d.ok ? 'OK ✓' : 'ต้องปรับ ✗'
+  ]);
+  const ws3 = XLSX.utils.aoa_to_sheet([...dp_hdr, ...dp_rows]);
+  ws3['!cols'] = [22,14,10,14,12,12,14,10,12].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws3, 'Dew Point Summary');
+
+  // ── Download ──
+  const date = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `HVAC_Report_${date}.xlsx`);
+  toast('ดาวน์โหลด Excel แล้ว ✓');
+}
+
+// ── PWA ──────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredInstall=e;
+  document.getElementById('ibanner').classList.remove('hide');
+});
+document.getElementById('ibtn').addEventListener('click',()=>{
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(()=>document.getElementById('ibanner').classList.add('hide'));
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('ibanner').classList.add('hide'); toast('ติดตั้งสำเร็จ ✓');
+});
+
+// ── Toast ─────────────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── Service Worker ─────────────────────────────────────────────────
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

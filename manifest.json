@@ -1,0 +1,17 @@
+{
+  "name": "HVAC Dew Point Designer",
+  "short_name": "HVAC DPC",
+  "description": "ระบบออกแบบ HVAC สำหรับห้องควบคุมความชื้น — Dew Point Control",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1D9E75",
+  "orientation": "portrait-primary",
+  "lang": "th",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["productivity", "utilities"],
+  "screenshots": []
+}
